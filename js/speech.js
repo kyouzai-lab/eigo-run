@@ -19,13 +19,19 @@ export function unlock() {
   speechSynthesis.speak(u);
 }
 
-export function speak(word) {
+// onEnd：言いおわったら1回だけ呼ぶ（終わりの知らせが来ない端末のために、1.6秒でも呼ぶ）
+export function speak(word, onEnd) {
   if (!ok) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(word);
   u.lang = 'en-US';
   u.rate = 0.9;
   if (voice) u.voice = voice;
+  if (onEnd) {
+    let done = false;
+    const f = () => { if (!done) { done = true; onEnd(); } };
+    u.onend = f; u.onerror = f; setTimeout(f, 1600);
+  }
   speechSynthesis.speak(u);
 }
 

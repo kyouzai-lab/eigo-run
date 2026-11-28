@@ -1,7 +1,7 @@
 // えいごラン：ゲームの進み方と画面
 import { World } from './world.js';
 import { WORDS, GENRES } from './words.js';
-import { speak, unlock, hush, englishOK } from './speech.js';
+import { speak, unlock, hush, englishOK } from './speech.js?v=7';
 import { CHARS, CHAR_BY_ID, KINDS, drawChar } from './chars.js';
 import { Store, norm } from './store.js';
 import { setupKeys, focusKeys } from './keys.js';
@@ -199,8 +199,12 @@ function nextQ() {
   if (G.mode === 1) body.innerHTML = `<span class="q-pic">${q[1]}</span>`;
   else {
     body.innerHTML = `<button class="q-sound">${SPEAKER()}<span class="lb">もう1回きく</span></button>`;
-    body.querySelector('.q-sound').addEventListener('pointerdown', e => { e.preventDefault(); speak(q[0]); });
-    setTimeout(() => { if (G.q === q && G.state === 'approach') speak(q[0]); }, 220);
+    // 走っている間に2回いう（自分で「もう1回きく」を押したら、自動の2回目はやめる）
+    let tapped = false;
+    const live = () => G.q === q && G.state === 'approach' && !G.paused;
+    body.querySelector('.q-sound').addEventListener('pointerdown', e => { e.preventDefault(); tapped = true; speak(q[0]); });
+    const again = () => setTimeout(() => { if (live() && !tapped) speak(q[0]); }, 300);
+    setTimeout(() => { if (live() && !tapped) speak(q[0], again); }, 220);
   }
   sign.hidden = false; sign.classList.remove('drop', 'fly'); void sign.offsetWidth; sign.classList.add('drop');
 
@@ -249,12 +253,31 @@ function judge() {
     speak(G.q[0]);   // 正解：音声と同時にジャンプ
     btns.forEach((b, j) => b.classList.add(j === i ? 'ok' : 'dim'));
     $('signBody').innerHTML = `<div class="reveal"><span class="q-pic">${G.q[1]}</span><span class="q-word">${G.q[0]}</span></div>`;
+    fitReveal($('signBody'));
     G.jump = { t: 0 }; G.state = 'jump';
     world.setRunner({ mode: 'jump', t: 0 });
   } else {
     // まちがい：正しい答えには「こたえ」（「せいかい」は自分で当てたときだけ）
     btns.forEach((b, j) => { if (j === i) b.classList.add('ng'); else if (G.opts[j] === G.q) b.classList.add('ok', 'ans'); else b.classList.add('dim'); });
     G.state = 'doomed';   // そのまま走って、つまずく／崖から落ちる
+  }
+}
+
+// 札の中に絵と単語がおさまるまで小さくする（2行になる単語のため）
+function fitReveal(body) {
+  const box = body.firstElementChild, w = box.querySelector('.q-word'), p = box.querySelector('.q-pic');
+  const maxW = body.clientWidth - 26, maxH = body.clientHeight - 22;
+  let fs = 46, ps = 96;
+  const set = () => { w.style.fontSize = fs + 'px'; p.style.fontSize = ps + 'px'; };
+  // ① 横：いちばん長い単語が1行に入るまで文字を小さく
+  w.style.width = 'min-content';   // min-content の幅＝いちばん長い1語の幅
+  while (fs > 22 && w.offsetWidth > maxW) { fs -= 2; set(); }
+  w.style.width = '';
+  // ② たて：絵と文字を交互に少しずつ小さく（絵は60まで）
+  let turn = 0;
+  while (box.offsetHeight > maxH && (ps > 60 || fs > 22)) {
+    if (ps > 60 && (turn++ % 2 === 0 || fs <= 22)) ps -= 6; else fs -= 2;
+    set();
   }
 }
 
