@@ -43,6 +43,7 @@ export class World {
 
   resize() {
     const w = window.innerWidth, h = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!w || !h) { this.K = 0; return; }   // まだ画面の大きさが決まっていない（あとで計算しなおす）
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
     this.K = Math.min(w / W, h / H);
     this.ox = (w - W * this.K) / 2; this.oy = (h - H * this.K) / 2;
@@ -104,6 +105,7 @@ export class World {
 
   // ---------- かく ----------
   render() {
+    if (!this.K || this.cv.width !== Math.round(window.innerWidth * this.dpr)) { this.resize(); if (!this.K) return; }
     const c = this.ctx, K = this.K;
     c.setTransform(this.dpr * K, 0, 0, this.dpr * K, this.dpr * this.ox, this.dpr * this.oy);
     const { L, R, T, B } = this, s = this.s;

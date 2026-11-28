@@ -34,7 +34,7 @@ const ls = {
 };
 
 const G = {
-  state: 'title', mode: ls.get('mode', 1), genre: ls.get('genre', 'all'), char: ls.get('char', 'haru'),
+  state: 'title', mode: ls.get('mode', 1), genre: 'all', char: ls.get('char', 'haru'),
   profile: (p => p && p.name ? { name: p.name } : null)(ls.get('profile', null)), skipName: false,
   s0: 0, n: 0, v: CFG.V0, T: CFG.T0, q: null, opts: [], obs: null, sel: -1, recent: [], cause: '', t: 0, paused: false,
 };
@@ -49,19 +49,30 @@ const bestOf = (m = G.mode, g = G.genre) => ls.get(`best${m}_${g}`, 0);
 let K = 1;
 function fit() {
   K = Math.min(window.innerWidth / 1180, window.innerHeight / 820);
+  if (!K) return;   // まだ画面の大きさが決まっていない → 次のコマでもう一度
   ui.style.transform = `translate(-50%,-50%) scale(${K})`;
   world.resize();
 }
 window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 300));
 fit();
 
 const show = (id, on = true) => { $(id).hidden = !on; };
 
 // ================= タイトル =================
+// ふだんは「ぜんぶ」。ジャンルは「ジャンルで復習する」からえらんで、そのまま走る（ランキングにはのらない）
 function buildGenres() {
-  $('genres').innerHTML = GENRES.map(g => `<button class="genre${g.id === G.genre ? ' on' : ''}" data-g="${g.id}"><span class="gi">${g.icon}</span>${g.name}</button>`).join('');
-  $$('.genre').forEach(b => b.addEventListener('click', () => { G.genre = b.dataset.g; ls.set('genre', G.genre); $$('.genre').forEach(x => x.classList.toggle('on', x === b)); refreshTitle(); }));
+  $('genres').innerHTML = GENRES.filter(g => g.id !== 'all').map(g => `<button class="genre" data-g="${g.id}"><span class="gi">${g.icon}</span><span class="gn">${g.name}</span><span class="gb">ベスト <b data-gbest="${g.id}">0</b> m</span></button>`).join('');
+  $$('.genre').forEach(b => b.addEventListener('click', () => {
+    unlock(); G.genre = b.dataset.g; show('genreDlg', false); startRun();
+  }));
 }
+function openGenres() {
+  $$('[data-gbest]').forEach(b => b.textContent = bestOf(G.mode, b.dataset.gbest));
+  show('genreDlg');
+}
+$('tGenre').addEventListener('click', openGenres);
+$('gBack').addEventListener('click', () => show('genreDlg', false));
 function setMode(m) {
   G.mode = m; ls.set('mode', m);
   $$('.mode').forEach(b => b.classList.toggle('on', +b.dataset.mode === m));
@@ -78,8 +89,8 @@ function refreshTitle() {
 function toTitle() {
   hush(); clearQ(); world.clearObstacles();
   world.setRunner({ mode: 'run', y: 0, t: 0 });
-  G.state = 'title'; G.paused = false;
-  ['result', 'chars', 'nameDlg', 'rank', 'pause'].forEach(id => show(id, false));
+  G.state = 'title'; G.paused = false; G.genre = 'all';
+  ['result', 'chars', 'nameDlg', 'rank', 'pause', 'genreDlg'].forEach(id => show(id, false));
   show('title'); ui.classList.add('on-title'); show('count', false);
   refreshTitle();
 }
@@ -94,7 +105,7 @@ setTimeout(() => {
 }, 1500);
 
 $('start').addEventListener('click', () => {
-  unlock();
+  unlock(); G.genre = 'all';
   if (!G.profile && !G.skipName) openName(() => startRun());
   else startRun();
 });
@@ -153,6 +164,12 @@ function startRun() {
   G.n = 0; G.v = CFG.V0; G.T = CFG.T0; G.recent = []; G.paused = false;
   G.state = 'count'; G.t = 0; G.countN = -1;
   $('best').textContent = bestOf();
+  $('bestLbl').textContent = genreLabel('ベスト');
+}
+// 「ジャンルで復習」のときは「食べ物の ベスト」のように出す
+function genreLabel(s) {
+  if (G.genre === 'all') return s;
+  return `${GENRES.find(g => g.id === G.genre).name}の ${s}`;
 }
 $('quit').addEventListener('click', () => { if (G.state !== 'title') toTitle(); });
 
@@ -217,7 +234,7 @@ setupKeys({
   pick: (i) => answer(i),
   enter: () => {
     const open = (id) => !$(id).hidden;
-    if (['nameDlg', 'chars', 'rank', 'pause'].some(open)) return;
+    if (['nameDlg', 'chars', 'rank', 'pause', 'genreDlg'].some(open)) return;
     if (open('title')) $('start').click();
     else if (open('result')) $('rAgain').click();
   },
@@ -258,6 +275,7 @@ function showResult() {
   $('rWord').innerHTML = `<span></span>${SPEAKER(40, 34)}`; $('rWord').firstChild.textContent = G.q[0];
   $('rM').textContent = m; $('rN').textContent = G.n;
   $('rBest').textContent = Math.max(m, old);
+  $('rBestLbl').textContent = genreLabel('ベスト');
   show('rNew', isNew);
   $('sign').hidden = true;
   $('best').textContent = bestOf();
@@ -343,6 +361,7 @@ $('pQuit').addEventListener('click', () => { show('pause', false); toTitle(); })
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!K) fit();
   step(dt);
   requestAnimationFrame(loop);
 }

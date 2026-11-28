@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Fredoka:wght@600;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=5">
-<script src="js/firebase-config.js?v=5"></script>
+<link rel="stylesheet" href="css/style.css?v=6">
+<script src="js/firebase-config.js?v=6"></script>
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -19,7 +19,7 @@
   <div class="hud">
     <button class="pill quit" id="quit">やめる</button>
     <div class="dist"><span id="dist">0</span><small>m</small></div>
-    <div class="best">ベスト <b id="best">0</b> m</div>
+    <div class="best"><span id="bestLbl">ベスト</span> <b id="best">0</b> m</div>
   </div>
   <div class="sign" id="sign" hidden><div class="sign-body" id="signBody"></div></div>
   <div class="choices"><button class="choice" data-i="0" data-k="1"></button><button class="choice" data-i="1" data-k="2"></button><button class="choice" data-i="2" data-k="3"></button><button class="choice" data-i="3" data-k="4"></button></div>
@@ -39,7 +39,7 @@
           <div class="rs-m"><span id="rM">0</span><small>m</small></div>
           <div class="rs-new" id="rNew" hidden>しんきろく！</div>
           <div class="rs-line">こえた しょうがいぶつ <b id="rN">0</b> こ</div>
-          <div class="rs-line">ベスト <b id="rBest">0</b> m</div>
+          <div class="rs-line"><span id="rBestLbl">ベスト</span> <b id="rBest">0</b> m</div>
           <div class="rs-rank" id="rRank"></div>
         </div>
       </div>
@@ -55,7 +55,7 @@
   <div class="layer title" id="title">
     <button class="pill t-rank" id="tRank"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6 H28 V16 C28 22 24 25 20 25 C16 25 12 22 12 16 Z" fill="#ffd23f"/><path d="M12 10 H6 C6 16 9 18 12 18 M28 10 H34 C34 16 31 18 28 18 M20 25 V31 M13 35 H27 M15 31 H25"/></g></svg>ランキング</button>
     <button class="pill t-me" id="tMe"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="14" r="7" fill="#ffd9b8"/><path d="M7 35 C8 26 13 23 20 23 C27 23 32 26 33 35 Z" fill="#9fd3ea"/></g></svg><span id="tMeName">なまえを入れる</span></button>
-    <div class="logo"><div class="logo-jp">English <span>RUN</span></div><div class="logo-en">えいごを えらんで、かけぬけろ！</div></div>
+    <div class="logo"><div class="logo-jp">English <span>RUN</span></div></div>
     <div class="t-row">
       <button class="char-card" id="tChar">
         <canvas id="tCharCv" width="400" height="400"></canvas>
@@ -75,8 +75,20 @@
         <span class="mode-off">英語の音声が使えないみたい</span>
       </button>
     </div>
-    <div class="genres" id="genres"></div>
-    <button class="btn main big" id="start">スタート</button>
+    <div class="t-go">
+      <button class="btn main big" id="start">スタート</button>
+      <button class="btn sub t-genre" id="tGenre">ジャンルで<br>復習する</button>
+    </div>
+  </div>
+
+  <!-- ===== ジャンルで復習 ===== -->
+  <div class="layer dlg" id="genreDlg" hidden>
+    <div class="card genre-card">
+      <div class="dlg-title">ジャンルで 復習する</div>
+      <div class="genre-note">えらんだジャンルの単語だけが出るよ（ランキングにはのらないよ）</div>
+      <div class="genres" id="genres"></div>
+      <div class="dlg-btns"><button class="btn sub" id="gBack">もどる</button></div>
+    </div>
   </div>
 
   <!-- ===== キャラえらび ===== -->
@@ -129,6 +141,6 @@
 <!-- キーボードで答えをえらぶための見えない入力欄（js/keys.js） -->
 <input id="keyCatcher" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-hidden="true">
 <div class="rotate" id="rotate"><div><div class="rot-ic">📱↻</div>iPadを 横にしてね</div></div>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=6"></script>
 </body>
 </html>

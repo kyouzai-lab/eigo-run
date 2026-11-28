@@ -110,7 +110,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--haze);color:var(
 .result-btns{display:flex;gap:16px;justify-content:center;margin-top:22px}
 
 /* ---------- タイトル ---------- */
-.title{flex-direction:column;justify-content:flex-start;padding-top:26px;gap:18px;background:linear-gradient(rgba(228,235,227,.1),rgba(46,36,27,.38))}
+.title{flex-direction:column;justify-content:flex-start;padding-top:40px;gap:30px;background:linear-gradient(rgba(228,235,227,.1),rgba(46,36,27,.38))}
 .t-rank{left:26px;top:24px}
 .t-me{right:26px;top:24px;max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo{text-align:center;line-height:1}
@@ -139,18 +139,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--haze);color:var(
 .mode-off{display:none;position:absolute;inset:0;border-radius:24px;background:rgba(255,247,232,.92);align-items:center;justify-content:center;padding:30px;font-weight:900;font-size:20px}
 .mode.off{pointer-events:none}
 .mode.off .mode-off{display:flex}
-.genres{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:900px}
-.genre{border:4px solid var(--ink);border-radius:999px;background:rgba(255,247,232,.94);font-weight:900;font-size:19px;padding:7px 16px;box-shadow:0 5px 0 var(--ink);color:var(--ink)}
-.genre .gi{display:none}
+/* ジャンルで復習（えらぶ画面） */
+.genre-card{width:860px;padding:26px 36px 28px;background:var(--paper);border:6px solid var(--ink);border-radius:36px;box-shadow:0 12px 0 var(--ink)}
+.genre-note{text-align:center;font-weight:700;font-size:18px;opacity:.7;margin:-6px 0 16px}
+.genres{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.genre{height:150px;border:4px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 6px 0 var(--ink);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.genre .gi{font-size:50px;line-height:1.1;font-family:system-ui}
+.genre .gn{font-weight:900;font-size:26px}
+.genre .gb{font-weight:700;font-size:15px;opacity:.7}
+.genre .gb b{font-family:var(--num);font-size:18px}
 /* 線でかいたアイコン（絵文字のアイコンは使わない） */
 .t-rank,.t-me{display:flex;align-items:center;gap:6px}
 .ic{width:26px;height:26px;flex:none}
 .rank-title{display:flex;align-items:center;gap:8px}
 .rank-title .ic{width:38px;height:38px}
 .mode-pic .spk{width:70px;height:60px;display:block}
-.genre.on{background:var(--ink);color:#fff}
-.genre:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-.title .btn.big{margin-top:2px}
+.genre:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.t-go{display:flex;align-items:center;gap:22px;margin-top:10px}
+.t-genre{font-size:21px;line-height:1.25;padding:10px 26px}
 
 /* ---------- キャラえらび ---------- */
 .chars{background:rgba(46,36,27,.35);animation:fade .25s}
