@@ -17,6 +17,10 @@ const CFG = {
 
 // ランキングは自分のクラスだけで使う（あいことばなし・2026-11-28 ゆぐの判断）。記録の場所は eigorun/rank/class
 const CLASS = 'class';
+// 手書きの線の絵（絵文字のアイコンは使わない）
+const SPEAKER = (w = 110, h = 96) => `<svg width="${w}" height="${h}" viewBox="0 0 66 58" aria-hidden="true"><g fill="none" stroke="#2a3550" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 H18 L32 9 V49 L18 36 H6 Z" fill="#fff"/><path d="M42 20 C47 25 47 33 42 38 M50 13 C59 22 59 36 50 45"/></g></svg>`;
+const MEDAL = (fill) => `<svg viewBox="0 0 52 52" aria-hidden="true"><g stroke="#2a3550" stroke-width="3" stroke-linejoin="round" filter="url(#rough)"><path d="M16 2 L24 18 M36 2 L28 18" fill="none"/><circle cx="26" cy="31" r="17" fill="${fill}"/></g></svg>`;
+const MEDALS = ['#ffd84a', '#d5dbe2', '#e6a46a'];
 const $ = (id) => document.getElementById(id);
 const $$ = (q) => document.querySelectorAll(q);
 const ui = $('ui');
@@ -68,7 +72,7 @@ function refreshTitle() {
   $('best').textContent = bestOf();
   $('tCharName').textContent = CHAR_BY_ID[G.char].name;
   const p = G.profile;
-  $('tMe').textContent = p ? `👤 ${p.name}` : '👤 なまえを入れる';
+  $('tMeName').textContent = p ? p.name : 'なまえを入れる';
 }
 function toTitle() {
   hush(); clearQ(); world.clearObstacles();
@@ -103,7 +107,7 @@ function openChars() {
   pick = G.char; pickT = 0;
   const grid = $('cGrid');
   if (!grid.childElementCount) {
-    grid.innerHTML = KINDS.map(k => `<div class="kind-h">${k.name}</div>` +
+    grid.innerHTML = KINDS.map(k => `<div class="kind-h"><span>${k.name}</span></div>` +
       CHARS.filter(c => c.kind === k.id).map(c => `<button class="cg" data-id="${c.id}"><canvas width="240" height="240"></canvas><span>${c.name}</span></button>`).join('')).join('');
     grid.querySelectorAll('.cg').forEach(b => b.addEventListener('click', () => { pick = b.dataset.id; pickT = 0; markPick(); }));
   }
@@ -175,7 +179,7 @@ function nextQ() {
   const sign = $('sign'), body = $('signBody');
   if (G.mode === 1) body.innerHTML = `<span class="q-pic">${q[1]}</span>`;
   else {
-    body.innerHTML = `<button class="q-sound"><span class="ic">🔊</span><span class="lb">もう1回きく</span></button>`;
+    body.innerHTML = `<button class="q-sound">${SPEAKER()}<span class="lb">もう1回きく</span></button>`;
     body.querySelector('.q-sound').addEventListener('pointerdown', e => { e.preventDefault(); speak(q[0]); });
     setTimeout(() => { if (G.q === q && G.state === 'approach') speak(q[0]); }, 220);
   }
@@ -218,14 +222,15 @@ function judge() {
     G.jump = { t: 0 }; G.state = 'jump';
     world.setRunner({ mode: 'jump', t: 0 });
   } else {
-    btns.forEach((b, j) => b.classList.add(j === i ? 'ng' : G.opts[j] === G.q ? 'ok' : 'dim'));
+    // まちがい：正しい答えには「こたえ」（「せいかい」は自分で当てたときだけ）
+    btns.forEach((b, j) => { if (j === i) b.classList.add('ng'); else if (G.opts[j] === G.q) b.classList.add('ok', 'ans'); else b.classList.add('dim'); });
     G.state = 'doomed';   // そのまま走って、つまずく／崖から落ちる
   }
 }
 
 function crash(cause) {
   G.state = 'crash'; G.cause = cause; G.t = 0; G.vy = 0;
-  if (!document.querySelector('.choice.ok')) $$('.choice').forEach(b => b.classList.add(G.opts[+b.dataset.i] === G.q ? 'ok' : 'dim'));
+  if (!document.querySelector('.choice.ok')) $$('.choice').forEach(b => { if (G.opts[+b.dataset.i] === G.q) b.classList.add('ok', 'ans'); else b.classList.add('dim'); });
   world.setRunner({ mode: cause, t: 0 });
 }
 
@@ -235,9 +240,9 @@ function showResult() {
   const m = Math.floor((world.s - G.s0) * CFG.METER);
   const old = bestOf(), isNew = m > old;
   if (isNew) ls.set(`best${G.mode}_${G.genre}`, m);
-  $('rTitle').textContent = { fall: 'がけに おちた！', trip: 'つまずいた！' }[G.cause];
+  $('rTitle').textContent = { fall: 'がけに おちた…！', trip: 'つまずいた…！' }[G.cause];
   $('rPic').textContent = G.q[1];
-  $('rWord').textContent = G.q[0];
+  $('rWord').innerHTML = `<span></span>${SPEAKER(40, 34)}`; $('rWord').firstChild.textContent = G.q[0];
   $('rM').textContent = m; $('rN').textContent = G.n;
   $('rBest').textContent = Math.max(m, old);
   show('rNew', isNew);
@@ -249,10 +254,10 @@ function showResult() {
 }
 function rankLine() {
   const el = $('rRank');
-  if (G.genre !== 'all') { el.innerHTML = '🏆 ランキングは「ぜんぶ」で走ると のるよ'; return; }
+  if (G.genre !== 'all') { el.innerHTML = 'ランキングは「ぜんぶ」で走ると のるよ'; return; }
   if (!G.profile) { el.innerHTML = 'なまえを入れると ランキングにのるよ <button id="rName">なまえを入れる</button>'; $('rName').onclick = () => openName(() => rankLine()); return; }
   const b = bestOf(G.mode, 'all');
-  if (b <= 0) { el.innerHTML = '🏆 1こ こえると ランキングにのるよ'; return; }
+  if (b <= 0) { el.innerHTML = '1こ こえると ランキングにのるよ'; return; }
   el.innerHTML = 'ランキングを たしかめています…';
   sendBest(G.mode, b, el);
 }
@@ -262,8 +267,8 @@ async function sendBest(mode, best, el) {
   const res = await Store.submit(rec);
   if (!el) { if (!res.ok && res.reason === 'offline') Store.pending.add(rec); return; }
   if (res.ok) {
-    try { const r = await Store.rankOf(CLASS, mode, best); el.innerHTML = `🏆 クラスで <b>${r}</b> 位！（ベスト ${best}m）`; }
-    catch { el.innerHTML = '🏆 ランキングに 送ったよ'; }
+    try { const r = await Store.rankOf(CLASS, mode, best); el.innerHTML = `クラスで <b>${r}</b> 位！（ベスト ${best}m）`; }
+    catch { el.innerHTML = 'ランキングに 送ったよ'; }
   } else if (res.reason === 'taken') {
     el.innerHTML = 'その なまえは ほかの人が使っているよ <button id="rName">なまえをかえる</button>'; $('rName').onclick = () => openName(() => rankLine());
   } else {
@@ -295,7 +300,7 @@ async function loadRank() {
     const rows = await Store.top(CLASS, rankMode, 10);
     if (req !== rankReq) return;
     if (!rows.length) { list.innerHTML = '<div class="rank-msg">まだ だれも走っていないよ。<br>1番のりしよう！</div>'; return; }
-    list.innerHTML = rows.map((r, i) => `<div class="rrow${r.mine ? ' mine' : ''}"><span class="no">${['🥇', '🥈', '🥉'][i] || i + 1}</span><canvas width="92" height="92" data-char="${CHAR_BY_ID[r.char] ? r.char : 'haru'}"></canvas><span class="nm"></span><span class="m">${r.best}<small>m</small></span></div>`).join('');
+    list.innerHTML = rows.map((r, i) => `<div class="rrow${r.mine ? ' mine' : ''}"><span class="no">${i < 3 ? MEDAL(MEDALS[i]) : ''}<span>${i + 1}</span></span><canvas width="92" height="92" data-char="${CHAR_BY_ID[r.char] ? r.char : 'haru'}"></canvas><span class="nm"></span><span class="sp"></span><span class="m">${r.best}<small>m</small></span></div>`).join('');
     list.querySelectorAll('.rrow').forEach((row, i) => { row.querySelector('.nm').textContent = rows[i].name; });
     list.querySelectorAll('canvas').forEach(cv => {
       const c = cv.getContext('2d'); c.translate(38, 212); c.scale(1.25, 1.25);   // 顔のあたりを大きく
