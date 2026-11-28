@@ -17,9 +17,9 @@ const CFG = {
 
 // ランキングは自分のクラスだけで使う（あいことばなし・2026-11-28 ゆぐの判断）。記録の場所は eigorun/rank/class
 const CLASS = 'class';
-// 手書きの線の絵（絵文字のアイコンは使わない）
-const SPEAKER = (w = 110, h = 96) => `<svg width="${w}" height="${h}" viewBox="0 0 66 58" aria-hidden="true"><g fill="none" stroke="#2a3550" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 H18 L32 9 V49 L18 36 H6 Z" fill="#fff"/><path d="M42 20 C47 25 47 33 42 38 M50 13 C59 22 59 36 50 45"/></g></svg>`;
-const MEDAL = (fill) => `<svg viewBox="0 0 52 52" aria-hidden="true"><g stroke="#2a3550" stroke-width="3" stroke-linejoin="round" filter="url(#rough)"><path d="M16 2 L24 18 M36 2 L28 18" fill="none"/><circle cx="26" cy="31" r="17" fill="${fill}"/></g></svg>`;
+// 線でかいたアイコン（絵文字のアイコンは使わない）
+const SPEAKER = (w = 110, h = 96) => `<svg width="${w}" height="${h}" viewBox="0 0 66 58" aria-hidden="true"><g fill="none" stroke="#2e241b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22 H18 L32 9 V49 L18 36 H6 Z" fill="#fff"/><path d="M42 20 C47 25 47 33 42 38 M50 13 C59 22 59 36 50 45"/></g></svg>`;
+const MEDAL = (fill) => `<svg viewBox="0 0 52 52" aria-hidden="true"><g stroke="#2e241b" stroke-width="3" stroke-linejoin="round"><path d="M16 2 L24 18 M36 2 L28 18" fill="none"/><circle cx="26" cy="31" r="17" fill="${fill}"/></g></svg>`;
 const MEDALS = ['#ffd84a', '#d5dbe2', '#e6a46a'];
 const $ = (id) => document.getElementById(id);
 const $$ = (q) => document.querySelectorAll(q);
