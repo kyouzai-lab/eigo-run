@@ -62,6 +62,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--haze);color:var(
 .choice.sel{background:#ffe6d6;border-color:var(--accent-d);box-shadow:0 9px 0 var(--accent-d),0 0 0 6px rgba(255,107,61,.35);transform:translateY(-8px)}
 .choice.sel::after{content:"これ！";position:absolute;top:-18px;right:14px;background:var(--accent);color:#fff;font-family:var(--jp);font-size:17px;font-weight:900;padding:2px 12px;border-radius:999px;border:3px solid var(--accent-d)}
 .choice{position:relative}
+/* キーボードの番号（1〜4）。CVBN でもえらべる */
+.choice::before{content:attr(data-k);position:absolute;left:12px;top:10px;width:30px;height:30px;border-radius:8px;border:2.5px solid currentColor;
+  font-family:var(--num);font-weight:700;font-size:19px;line-height:25px;text-align:center;opacity:.55}
+#keyCatcher{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
 .choice.ok{background:var(--ok);color:#fff;border-color:var(--ok-d);box-shadow:0 9px 0 var(--ok-d)}
 .choice.ng{background:var(--ng);color:#fff;border-color:var(--ng-d);box-shadow:0 9px 0 var(--ng-d);animation:shake .3s}
 .choice.dim{opacity:.35}

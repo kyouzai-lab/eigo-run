@@ -4,6 +4,7 @@ import { WORDS, GENRES } from './words.js';
 import { speak, unlock, hush, englishOK } from './speech.js';
 import { CHARS, CHAR_BY_ID, KINDS, drawChar } from './chars.js';
 import { Store, norm } from './store.js';
+import { setupKeys, focusKeys } from './keys.js';
 
 // ---------- 数字の調整はここ ----------
 const CFG = {
@@ -144,6 +145,7 @@ $('nOk').addEventListener('click', () => {
 
 // ================= 1回分 =================
 function startRun() {
+  focusKeys();   // ボタンを押したその場でカーソルを入れる（iPad のキーボード用）
   ['result', 'title', 'rank', 'chars'].forEach(id => show(id, false));
   ui.classList.remove('on-title');
   world.clearObstacles(); clearQ();
@@ -208,7 +210,18 @@ function answer(i) {
   G.sel = i;
   $$('.choice').forEach((b, j) => b.classList.toggle('sel', j === i));
 }
-$$('.choice').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); answer(+b.dataset.i); }));
+$$('.choice').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); focusKeys(); answer(+b.dataset.i); }));
+
+// キーボード：1234 ／ CVBN で答えをえらぶ。Enter でスタート・もう1回
+setupKeys({
+  pick: (i) => answer(i),
+  enter: () => {
+    const open = (id) => !$(id).hidden;
+    if (['nameDlg', 'chars', 'rank', 'pause'].some(open)) return;
+    if (open('title')) $('start').click();
+    else if (open('result')) $('rAgain').click();
+  },
+});
 
 // 障害物のところで判定
 function judge() {
@@ -323,7 +336,7 @@ const RUNNING = ['count', 'wait', 'approach', 'doomed', 'jump'];
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && RUNNING.includes(G.state) && !G.paused) { G.paused = true; G.resume = null; hush(); show('pause'); }
 });
-$('pGo').addEventListener('click', () => { show('pause', false); G.resume = 1.95; G.resumeN = -1; });
+$('pGo').addEventListener('click', () => { focusKeys(); show('pause', false); G.resume = 1.95; G.resumeN = -1; });
 $('pQuit').addEventListener('click', () => { show('pause', false); toTitle(); });
 
 // ================= 毎コマ =================

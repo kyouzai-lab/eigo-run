@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Fredoka:wght@600;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=4">
-<script src="js/firebase-config.js?v=4"></script>
+<link rel="stylesheet" href="css/style.css?v=5">
+<script src="js/firebase-config.js?v=5"></script>
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -22,7 +22,7 @@
     <div class="best">ベスト <b id="best">0</b> m</div>
   </div>
   <div class="sign" id="sign" hidden><div class="sign-body" id="signBody"></div></div>
-  <div class="choices"><button class="choice" data-i="0"></button><button class="choice" data-i="1"></button><button class="choice" data-i="2"></button><button class="choice" data-i="3"></button></div>
+  <div class="choices"><button class="choice" data-i="0" data-k="1"></button><button class="choice" data-i="1" data-k="2"></button><button class="choice" data-i="2" data-k="3"></button><button class="choice" data-i="3" data-k="4"></button></div>
   <div class="count" id="count" hidden></div>
 
   <!-- ===== 結果 ===== -->
@@ -126,7 +126,9 @@
     <div class="card dlg-card"><div class="dlg-title">ひと休み中</div><div class="dlg-btns"><button class="btn sub" id="pQuit">やめる</button><button class="btn main" id="pGo">つづける</button></div></div>
   </div>
 </div>
+<!-- キーボードで答えをえらぶための見えない入力欄（js/keys.js） -->
+<input id="keyCatcher" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-hidden="true">
 <div class="rotate" id="rotate"><div><div class="rot-ic">📱↻</div>iPadを 横にしてね</div></div>
-<script type="module" src="js/main.js?v=4"></script>
+<script type="module" src="js/main.js?v=5"></script>
 </body>
 </html>
