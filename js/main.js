@@ -15,6 +15,8 @@ const CFG = {
   TYPES: [['log', 0.4], ['rock', 0.35], ['gap', 0.25]],
 };
 
+// ランキングは自分のクラスだけで使う（あいことばなし・2026-11-28 ゆぐの判断）。記録の場所は eigorun/rank/class
+const CLASS = 'class';
 const $ = (id) => document.getElementById(id);
 const $$ = (q) => document.querySelectorAll(q);
 const ui = $('ui');
@@ -28,7 +30,7 @@ const ls = {
 
 const G = {
   state: 'title', mode: ls.get('mode', 1), genre: ls.get('genre', 'all'), char: ls.get('char', 'haru'),
-  profile: ls.get('profile', null), skipName: false,
+  profile: (p => p && p.name ? { name: p.name } : null)(ls.get('profile', null)), skipName: false,
   s0: 0, n: 0, v: CFG.V0, T: CFG.T0, q: null, opts: [], obs: null, sel: -1, recent: [], cause: '', t: 0, paused: false,
 };
 if (!CHAR_BY_ID[G.char]) G.char = 'haru';
@@ -66,7 +68,7 @@ function refreshTitle() {
   $('best').textContent = bestOf();
   $('tCharName').textContent = CHAR_BY_ID[G.char].name;
   const p = G.profile;
-  $('tMe').textContent = p ? `👤 ${p.name}（${p.cls}）` : '👤 なまえを入れる';
+  $('tMe').textContent = p ? `👤 ${p.name}` : '👤 なまえを入れる';
 }
 function toTitle() {
   hush(); clearQ(); world.clearObstacles();
@@ -120,16 +122,15 @@ $('cBack').addEventListener('click', () => show('chars', false));
 let nameNext = null;
 function openName(next) {
   nameNext = next;
-  $('nName').value = G.profile?.name || ''; $('nCls').value = G.profile?.cls || ''; $('nErr').textContent = '';
+  $('nName').value = G.profile?.name || ''; $('nErr').textContent = '';
   show('nameDlg');
 }
 $('nLater').addEventListener('click', () => { G.skipName = true; show('nameDlg', false); const n = nameNext; nameNext = null; n && n(); });
 $('nOk').addEventListener('click', () => {
-  const name = norm($('nName').value).slice(0, 10), cls = norm($('nCls').value).slice(0, 12);
+  const name = norm($('nName').value).slice(0, 10);
   if (!name) { $('nErr').textContent = 'ニックネームを入れてね'; return; }
-  if (/[.#$[\]/]/.test(name + cls)) { $('nErr').textContent = '. # $ [ ] / は使えないよ'; return; }
-  if (!cls) { $('nErr').textContent = 'クラスの あいことばを入れてね'; return; }
-  G.profile = { name, cls }; ls.set('profile', G.profile);
+  if (/[.#$[\]/]/.test(name)) { $('nErr').textContent = '. # $ [ ] / は使えないよ'; return; }
+  G.profile = { name }; ls.set('profile', G.profile);
   document.activeElement && document.activeElement.blur();
   show('nameDlg', false); refreshTitle();
   // これまでの「ぜんぶ」のベストを送っておく
@@ -257,11 +258,11 @@ function rankLine() {
 }
 async function sendBest(mode, best, el) {
   const p = G.profile; if (!p) return;
-  const rec = { cls: p.cls, name: p.name, mode, best, char: G.char };
+  const rec = { cls: CLASS, name: p.name, mode, best, char: G.char };
   const res = await Store.submit(rec);
   if (!el) { if (!res.ok && res.reason === 'offline') Store.pending.add(rec); return; }
   if (res.ok) {
-    try { const r = await Store.rankOf(p.cls, mode, best); el.innerHTML = `🏆 クラスで <b>${r}</b> 位！（ベスト ${best}m）`; }
+    try { const r = await Store.rankOf(CLASS, mode, best); el.innerHTML = `🏆 クラスで <b>${r}</b> 位！（ベスト ${best}m）`; }
     catch { el.innerHTML = '🏆 ランキングに 送ったよ'; }
   } else if (res.reason === 'taken') {
     el.innerHTML = 'その なまえは ほかの人が使っているよ <button id="rName">なまえをかえる</button>'; $('rName').onclick = () => openName(() => rankLine());
@@ -285,15 +286,13 @@ async function loadRank() {
   const list = $('kList'), me = $('kMe'), p = G.profile, req = ++rankReq;
   me.textContent = '';
   if (!p) {
-    $('kCls').textContent = '';
-    list.innerHTML = '<div class="rank-msg">なまえと クラスの あいことばを入れると<br>クラスのランキングが見られるよ<br><button class="btn main" id="kName">なまえを入れる</button></div>';
+    list.innerHTML = '<div class="rank-msg">なまえを入れると<br>クラスのランキングが見られるよ<br><button class="btn main" id="kName">なまえを入れる</button></div>';
     $('kName').onclick = () => openName(() => loadRank());
     return;
   }
-  $('kCls').textContent = `あいことば：${p.cls}`;
   list.innerHTML = Array.from({ length: 6 }, () => '<div class="rrow skel"></div>').join('');
   try {
-    const rows = await Store.top(p.cls, rankMode, 10);
+    const rows = await Store.top(CLASS, rankMode, 10);
     if (req !== rankReq) return;
     if (!rows.length) { list.innerHTML = '<div class="rank-msg">まだ だれも走っていないよ。<br>1番のりしよう！</div>'; return; }
     list.innerHTML = rows.map((r, i) => `<div class="rrow${r.mine ? ' mine' : ''}"><span class="no">${['🥇', '🥈', '🥉'][i] || i + 1}</span><canvas width="92" height="92" data-char="${CHAR_BY_ID[r.char] ? r.char : 'haru'}"></canvas><span class="nm"></span><span class="m">${r.best}<small>m</small></span></div>`).join('');
@@ -304,7 +303,7 @@ async function loadRank() {
     });
     const mine = bestOf(rankMode, 'all');
     if (!rows.some(r => r.mine) && mine > 0) {
-      const r = await Store.rankOf(p.cls, rankMode, mine).catch(() => null);
+      const r = await Store.rankOf(CLASS, rankMode, mine).catch(() => null);
       if (req === rankReq) me.textContent = `あなたのベスト：${mine}m${r ? `（${r}位）` : ''}`;
     }
   } catch {

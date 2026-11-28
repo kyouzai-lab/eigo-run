@@ -109,8 +109,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--haze);color:var(
 .t-rank{left:26px;top:24px}
 .t-me{right:26px;top:24px;max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logo{text-align:center;line-height:1}
-.logo-jp{font-size:96px;font-weight:900;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 9px 0 var(--ink);letter-spacing:.04em}
-.logo-en{font-family:var(--num);font-weight:700;font-size:24px;letter-spacing:.5em;color:var(--ink);margin-top:10px;padding-left:.5em}
+.logo-jp{font-family:var(--num);font-size:100px;font-weight:700;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 9px 0 var(--ink);letter-spacing:.04em}
+.logo-jp span{color:var(--accent)}
+.logo-en{font-weight:900;font-size:22px;letter-spacing:.2em;color:var(--ink);margin-top:12px;padding-left:.2em}
 .t-row{display:flex;gap:22px;align-items:stretch}
 .char-card,.mode{position:relative;border:5px solid var(--ink);border-radius:30px;background:rgba(255,247,232,.94);box-shadow:0 9px 0 var(--ink);color:var(--ink)}
 .char-card:active,.mode:active{transform:translateY(6px);box-shadow:0 3px 0 var(--ink)}

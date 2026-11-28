@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>えいごラン</title>
+<title>English RUN</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%83%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Fredoka:wght@600;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1">
-<script src="js/firebase-config.js?v=1"></script>
+<link rel="stylesheet" href="css/style.css?v=2">
+<script src="js/firebase-config.js?v=2"></script>
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -55,7 +55,7 @@
   <div class="layer title" id="title">
     <button class="pill t-rank" id="tRank">🏆 ランキング</button>
     <button class="pill t-me" id="tMe"></button>
-    <div class="logo"><div class="logo-jp">えいごラン</div><div class="logo-en">EIGO RUN</div></div>
+    <div class="logo"><div class="logo-jp">English <span>RUN</span></div><div class="logo-en">えいごを えらんで、かけぬけろ！</div></div>
     <div class="t-row">
       <button class="char-card" id="tChar">
         <canvas id="tCharCv" width="400" height="400"></canvas>
@@ -102,8 +102,7 @@
     <div class="card dlg-card">
       <div class="dlg-title">ランキングに のせる なまえ</div>
       <label class="fld"><span>ニックネーム（10文字まで）</span><input id="nName" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="れい：ハル"></label>
-      <label class="fld"><span>クラスの あいことば（先生が教えてくれるよ）</span><input id="nCls" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="れい：6-1はやて"></label>
-      <div class="dlg-note">本名は書かないでね。同じ あいことばの人どうしで ランキングをくらべるよ。</div>
+      <div class="dlg-note">本名は書かないでね。クラスのみんなと ランキングをくらべるよ。</div>
       <div class="dlg-err" id="nErr"></div>
       <div class="dlg-btns"><button class="btn sub" id="nLater">あとで</button><button class="btn main" id="nOk">けってい</button></div>
     </div>
@@ -114,7 +113,6 @@
     <div class="card rank-card">
       <div class="rank-head">
         <div class="rank-title">🏆 クラスランキング</div>
-        <div class="rank-cls" id="kCls"></div>
       </div>
       <div class="rank-tabs"><button class="tab on" data-m="1">🍎→ことば</button><button class="tab" data-m="2">🔊→絵</button></div>
       <div class="rank-list" id="kList"></div>
@@ -129,6 +127,6 @@
   </div>
 </div>
 <div class="rotate" id="rotate"><div><div class="rot-ic">📱↻</div>iPadを 横にしてね</div></div>
-<script type="module" src="js/main.js?v=1"></script>
+<script type="module" src="js/main.js?v=2"></script>
 </body>
 </html>
