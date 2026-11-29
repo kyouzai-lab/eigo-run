@@ -5,6 +5,7 @@ import { speak, unlock, hush, englishOK } from './speech.js?v=7';
 import { CHARS, CHAR_BY_ID, KINDS, drawChar } from './chars.js';
 import { Store, norm } from './store.js';
 import { setupKeys, focusKeys } from './keys.js';
+import { sfx } from './sound.js?v=8';
 
 // ---------- 数字の調整はここ ----------
 const CFG = {
@@ -175,12 +176,27 @@ $('quit').addEventListener('click', () => { if (G.state !== 'title') toTitle(); 
 
 function pool() { return G.genre === 'all' ? WORDS : WORDS.filter(w => w[2] === G.genre); }
 
+// にがて単語：ぶつかった単語は少し出やすく（重さ 1＋にがて 最大2）。正しく答えると1へる
+const NIGATE_MAX = 2;
+const nigate = ls.get('nigate', {});
+function nigateAdd(word, d) {
+  const n = Math.max(0, Math.min(NIGATE_MAX, (nigate[word] || 0) + d));
+  if (n) nigate[word] = n; else delete nigate[word];
+  ls.set('nigate', nigate);
+}
+function pickWeighted(list) {
+  const w = list.map(x => 1 + (nigate[x[0]] || 0));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) { r -= w[i]; if (r < 0) return list[i]; }
+  return list[list.length - 1];
+}
+
 function nextQ() {
   G.T = Math.max(CFG.TMIN, CFG.T0 - CFG.TSTEP * G.n);
   G.v = Math.min(CFG.VMAX, CFG.V0 + CFG.VSTEP * G.n);
   const words = pool();
   const cand = words.filter(w => !G.recent.includes(w));
-  const q = cand[Math.floor(Math.random() * cand.length)];
+  const q = pickWeighted(cand);
   G.recent.push(q); if (G.recent.length > Math.min(5, words.length - 4)) G.recent.shift();
   // まちがいの選択肢は同じジャンルから（同じつづり・同じ絵はさける）
   const others = shuffle(WORDS.filter(w => w[2] === q[2] && w !== q && w[0] !== q[0] && w[1] !== q[1])).slice(0, 3);
@@ -256,6 +272,8 @@ function judge() {
     fitReveal($('signBody'));
     G.jump = { t: 0 }; G.state = 'jump';
     world.setRunner({ mode: 'jump', t: 0 });
+    sfx.jump();
+    if (nigate[G.q[0]]) nigateAdd(G.q[0], -1);
   } else {
     // まちがい：正しい答えには「こたえ」（「せいかい」は自分で当てたときだけ）
     btns.forEach((b, j) => { if (j === i) b.classList.add('ng'); else if (G.opts[j] === G.q) b.classList.add('ok', 'ans'); else b.classList.add('dim'); });
@@ -285,6 +303,8 @@ function crash(cause) {
   G.state = 'crash'; G.cause = cause; G.t = 0; G.vy = 0;
   if (!document.querySelector('.choice.ok')) $$('.choice').forEach(b => { if (G.opts[+b.dataset.i] === G.q) b.classList.add('ok', 'ans'); else b.classList.add('dim'); });
   world.setRunner({ mode: cause, t: 0 });
+  (cause === 'fall' ? sfx.fall : sfx.trip)();
+  nigateAdd(G.q[0], +1);
 }
 
 // ================= 結果 =================
@@ -303,7 +323,8 @@ function showResult() {
   $('sign').hidden = true;
   $('best').textContent = bestOf();
   show('result');
-  speak(G.q[0]);
+  if (isNew) { sfx.record(); setTimeout(() => { if (G.state === 'over') speak(G.q[0]); }, 650); }
+  else speak(G.q[0]);
   rankLine();
 }
 function rankLine() {
